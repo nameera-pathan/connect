@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { useDispatch, useSelector } from "react-redux"
 import { loginUserThunk, getRequestsThunk, getNotificationsThunk  } from "../controller/UserReducer"
 
+import toast, {Toaster} from 'react-hot-toast'
 import { PulseLoader } from "react-spinners"
 import { resetChat } from '../controller/ChatReducer'
 
@@ -27,7 +28,8 @@ const Login = () => {
         const values = {
           email: data.email, password: data.password
         }
-        dispatch(loginUserThunk(values))
+        if (data.email === '' || data.password === '') return toast.error("All fields are mandatory.")
+        await dispatch(loginUserThunk(values))
         // dispatch(getRequestsThunk())
         // dispatch(getNotificationsThunk())
         setData({
@@ -44,7 +46,8 @@ const Login = () => {
         const values = {
             email: data.email, password: data.password
         }
-        dispatch(loginUserThunk(values))
+        if (data.email === '' || data.password === '') return toast.error("All fields are mandatory.")
+        await dispatch(loginUserThunk(values))
         // dispatch(getRequestsThunk())
         // dispatch(getNotificationsThunk())
         setData({
@@ -127,11 +130,12 @@ const Login = () => {
                 onClick={()=>{navigate('/register')}}
                 >register</a>
                 </p>
-                {error ?  <p className="mt-4 text-center text-sm text-red-400">{error}</p> : null }
+                {/* {error ?  <p className="mt-4 text-center text-sm text-red-400">{error}</p> : null } */}
 
               </div>
             </div>
           </div>
+          <Toaster/>
         </section>
   )
 }

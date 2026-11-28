@@ -26,7 +26,7 @@ export const loginUserThunk = createAsyncThunk('auth/login', async (values, {rej
     try {
         const response = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/login`,values, { withCredentials: true })
         const data = {...response.data.data}
-        // console.log('login reducer - ', data)
+        console.log('login reducer - ', response.data)
         return data
     } catch (err) {
         return rejectWithValue(err.response.data)
@@ -109,6 +109,21 @@ export const acceptAndRejectThunk = createAsyncThunk('/request', async (values, 
             { headers: {Authorization: `Bearer ${token}`} } 
         )
         const data = response.data.data 
+        return data
+    } catch (err) {
+        return rejectWithValue(err.response.data)
+    }
+})
+
+export const changePasswordThunk = createAsyncThunk('/password', async (values, {getState, rejectWithValue}) =>{
+    try {
+        let state = getState()
+        let token = state.user.user.token
+        // console.log("pwd thunk - ", values["current-password"], values["new-password"])
+        const response = await axios.patch(`${process.env.REACT_APP_BACKEND_URL}/password`, values,
+            { headers: {Authorization: `Bearer ${token}`} } 
+        )
+        const data = response.data.message
         return data
     } catch (err) {
         return rejectWithValue(err.response.data)
@@ -233,6 +248,18 @@ export const userSlice = createSlice({
             state.error = ''
         })
         .addCase(getNotificationsThunk.rejected, (state, action)=>{
+            state.status = 'failed'
+            state.error = action.payload
+        })
+        .addCase(changePasswordThunk.pending, (state)=>{
+            state.status = 'loading'
+        })
+        .addCase(changePasswordThunk.fulfilled, (state, action)=>{
+            state.status = 'success'
+            console.log(action.payload)
+            state.error = ''
+        })
+        .addCase(changePasswordThunk.rejected, (state, action)=>{
             state.status = 'failed'
             state.error = action.payload
         })

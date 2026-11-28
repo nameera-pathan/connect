@@ -4,6 +4,7 @@ import { useValidateName } from "../hooks"
 import { useDispatch, useSelector } from "react-redux"
 import { registerUserThunk } from "../controller/UserReducer"
 import { PulseLoader } from "react-spinners"
+import toast, {Toaster} from 'react-hot-toast'
 
 const Register = () => {
     const navigate = useNavigate()
@@ -14,7 +15,7 @@ const Register = () => {
         username:'',
         email:'',
         password:'',
-        error:''
+        // error:''
     }) 
     const [passwordEye, setPasswordEye] = useState({
         type: "password",
@@ -22,7 +23,8 @@ const Register = () => {
     })
 
     const handleSubmit = async () =>{
-        dispatch(registerUserThunk(data))
+        if(data.name === '' || data.username === '' || data.email === '' || data.password === '') return toast.error("All fields are mandatory.")
+        await dispatch(registerUserThunk(data))
         // if(status === 'success')
         // navigate('/')
     }
@@ -132,10 +134,11 @@ const Register = () => {
             onClick={()=>{navigate('/login')}}
             >login</a>
             </p>
-          {error ?  <p className="mt-4 text-center text-sm text-red-400">{error}</p> : null }
+          {/* {error ?  <p className="mt-4 text-center text-sm text-red-400">{error}</p> : null } */}
           </div>
         </div>
       </div>
+      <Toaster/>
     </section>
     )
 }

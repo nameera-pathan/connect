@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import {EditIcon, ReturnIcon} from "../assets"
 import axios from 'axios'
-import { updateUserInfoThunk } from '../controller/UserReducer'
+import { changePasswordThunk, updateUserInfoThunk } from '../controller/UserReducer'
 import toast, {Toaster} from 'react-hot-toast'
 
 const cloud_name = process.env.REACT_APP_CLOUD_NAME
@@ -21,14 +21,16 @@ export default function Profile({setShowProfile}) {
         status:user.status,
         bio:user.bio,
         socials:{
-            link1:user.socials[0].link1,
-            link2:user.socials[1].link2,
-            link3:user.socials[2].link3,
-            link4:user.socials[3].link4
+            link1: '',
+            link2:'',
+            link3:'',
+            link4:''
         },
         username:user.username,
         picture:user.picture
     })
+
+    // console.log( user.socials)
 
     const [passwordFields, setPasswordFields] = useState({
         "current-password":"",
@@ -112,6 +114,22 @@ export default function Profile({setShowProfile}) {
         // console.log(passwordFields)
        
     }  
+
+    const changePassword = async () =>{
+        // console.log(passwordFields)
+        let values = {...passwordFields}
+        if(passwordFields["new-password"] === "" || passwordFields["confirm-new-password"] === "" || passwordFields["current-password"] === "") return toast.error("password fields are empty.")    
+        if(passwordFields["new-password"] !== passwordFields["confirm-new-password"]) return toast.error("passwords do not match.") 
+        if(passwordFields["current-password"] === passwordFields["new-password"]) return toast.error("new password cannot be same as old password.")
+        let res = await dispatch(changePasswordThunk(values))
+        toast.success(res.payload)
+        setPasswordFields({
+        "current-password":"",
+        "new-password":"",
+        "confirm-new-password":""
+    })
+        // console.log(res.payload)
+    }
 
     const handleReturn = () =>{
         setShowProfile(false)
@@ -321,15 +339,15 @@ export default function Profile({setShowProfile}) {
                                 <span>Change Password</span>
                             </span>
                             <span className='flex rounded-xl py-2 flex-col gap-y-2'>  
-                                <input type="text" id='current-password' value={passwordFields["current-password"]} placeholder='Current Password'
+                                <input type="password" id='current-password' value={passwordFields["current-password"]} placeholder='Current Password'
                                     className='border focus:outline-none focus:border-blue-400 rounded-lg 
                                             h-full w-full px-2 py-2 dark:bg-dark_bg_3 text-white text-xs' 
                                             onChange={(e)=>handleChange(e)}/>
-                                <input type="text" id='new-password' value={passwordFields["new-password"]} placeholder='New Password'
+                                <input type="password" id='new-password' value={passwordFields["new-password"]} placeholder='New Password'
                                     className='border focus:outline-none focus:border-blue-400 rounded-lg 
                                             h-full w-full px-2 py-2 dark:bg-dark_bg_3 text-white text-xs' 
                                             onChange={(e)=>handleChange(e)}/>    
-                                <input type="text" id='confirm-new-password' value={passwordFields["confirm-new-password"]} placeholder='Confirm New Password'
+                                <input type="password" id='confirm-new-password' value={passwordFields["confirm-new-password"]} placeholder='Confirm New Password'
                                     className='border focus:outline-none focus:border-blue-400 rounded-lg 
                                             h-full w-full px-2 py-2 dark:bg-dark_bg_3 text-white text-xs' 
                                             onChange={(e)=>handleChange(e)}/>      
@@ -338,7 +356,7 @@ export default function Profile({setShowProfile}) {
                                 </span>                    
                                 <button className='h-[45px]  rounded-lg text-blue-400
                                     hover:text-white hover:bg-blue-700 border-[2px] border-blue-700'
-                                    onClick={savechanges} >
+                                    onClick={changePassword} >
                                         Change Password
                                 </button>                    
                             </span>
