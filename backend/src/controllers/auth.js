@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken')
+const validator = require('validator')
 const bcrypt = require('bcrypt')
 const Conversation = require('../models/conversation')
 const User = require('../models/user')
@@ -114,13 +115,13 @@ const editInfo = async (req, res) => {
         if(status !== '') user.status = status
         if(user.name !== name) user.name = name
         if(user.bio !== bio) user.bio = bio
-        if(user.username !== username) {
-            usernameExist = await User.findOne({username})
+        if(user.username !== username.toLowerCase()) {
+            usernameExist = await User.findOne({username: username.toLowerCase()})
             if(usernameExist) return res.status(400).send(`the username ${username} is not available.`) 
             user.username = username 
         }
         if(user.email !== email) {
-            emailExist = await User.findOne({email})
+            emailExist = await User.findOne({email: email.toLowerCase()})
             if(emailExist) return res.status(400).send("this email is already registered.") 
             user.email = email
         }
@@ -153,15 +154,33 @@ const editInfo = async (req, res) => {
     }
 }
 
-const changePassword = async (req, res) => {
-    try {
-        const {password} = req.body
-        const id = req.user.id
-        const user = await User.findById(id)
-    } catch (err) {
-        res.status(400).send(err.message)
+const changePassword = async (req, res) =>{
+    try{
+        // const user = req.user.id
+        const user = await User.findById(req.user.id)
+        // const {currentpassword, newpassword} = req.body
+        const currentpassword = req.body["current-password"]
+        const newpassword = req.body["new-password"]
+        const isCurrPassValid = await bcrypt.compare(currentpassword, user.password)
+        if(!isCurrPassValid) return res.status(400).send('Password invalid.')
+        if(!validator.isStrongPassword(newpassword)) return res.status(400).send('Password is not strong.')  
+        const isNewPassExistAsCurr = await bcrypt.compare(newpassword, user.password)      
+        if(isNewPassExistAsCurr) return res.status(400).send('New password should not be same as your current password.') 
+        user.password = await bcrypt.hash(newpassword, 12)    
+        await user.save()
+        res.status(200).send({
+            message: 'Password changed successfully!',
+            data:{
+                currentpassword,
+                newpassword
+            }
+        })
+    } catch(err){
+        res.status(400).send(err)
+        // console.log(err.message)
     }
 }
+
 
 const search = async (req, res) =>{
     try {
